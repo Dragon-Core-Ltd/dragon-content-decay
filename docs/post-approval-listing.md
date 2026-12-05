@@ -29,7 +29,7 @@ The plugin fires no actions today, so add the value hook in the same release: `d
 
 ## 2. Translations
 
-Remove `dragoncontentdecay_load_textdomain()` and its `init` hook from the main file (Plugin Check warns on `load_plugin_textdomain()` for WordPress.org-hosted plugins), and add `dragon-content-decay` to the `WPORG=` list in `tools/i18n-check.sh` in the same pass, so the gate stops requiring the call. Add the slug to `WPORG_STRICT` in `tools/fleet-check.sh` (the approval finisher does this step).
+Plugin Check warns on `load_plugin_textdomain()` for WordPress.org-hosted plugins, but `tools/i18n-check.sh` (part of the gate) requires the call from every slug missing from its `WPORG=` list. So: remove `dragoncontentdecay_load_textdomain()` and its `init` hook from the main file only if `tools/i18n-check.sh` already lists `dragon-content-decay` in `WPORG=`. Otherwise keep the call in this release and leave it as a follow-up for Rich on the MacBook, where `tools/` lives (it is not in this repo): add `dragon-content-decay` to `WPORG=` in `tools/i18n-check.sh` and to `WPORG_STRICT` in `tools/fleet-check.sh`, then remove the call in the next release. The plugin ships only a `.pot` in `languages/`, so no bundled translation is lost.
 
 ## 3. Credits
 
