@@ -8,6 +8,10 @@
 
 use DragonContentDecay\Crypto;
 use DragonContentDecay\OAuth;
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Middleware;
+use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\TestCase;
 
 final class OAuthDisconnectTest extends TestCase {
@@ -97,5 +101,43 @@ final class OAuthDisconnectTest extends TestCase {
 
 		$this->assertSame( array(), $oauth->revoked );
 		$this->assertSame( '', get_option( 'dragoncontentdecay_google_tokens', '' ) );
+	}
+
+	/**
+	 * Through Google's real client, with its HTTP layer replaced by a recorder:
+	 * no saved connection means no request at all.
+	 */
+	public function test_google_client_sends_nothing_without_a_saved_connection(): void {
+		$oauth   = new OAuth();
+		$history = array();
+		$stack   = HandlerStack::create( new MockHandler( array( new Response( 200 ) ) ) );
+		$stack->push( Middleware::history( $history ) );
+		$oauth->get_client()->setHttpClient( new \GuzzleHttp\Client( array( 'handler' => $stack ) ) );
+
+		$oauth->disconnect();
+
+		$this->assertCount( 0, $history );
+	}
+
+	public function test_google_client_revokes_the_refresh_token_of_a_saved_connection(): void {
+		$this->store_tokens(
+			array(
+				'access_token'  => 'access-1',
+				'refresh_token' => 'refresh-1',
+				'expires_in'    => 3600,
+				'created'       => time(),
+			)
+		);
+		$oauth   = new OAuth();
+		$history = array();
+		$stack   = HandlerStack::create( new MockHandler( array( new Response( 200 ) ) ) );
+		$stack->push( Middleware::history( $history ) );
+		$oauth->get_client()->setHttpClient( new \GuzzleHttp\Client( array( 'handler' => $stack ) ) );
+
+		$oauth->disconnect();
+
+		$this->assertCount( 1, $history );
+		$this->assertSame( 'https://oauth2.googleapis.com/revoke', (string) $history[0]['request']->getUri() );
+		$this->assertSame( 'token=refresh-1', (string) $history[0]['request']->getBody() );
 	}
 }
