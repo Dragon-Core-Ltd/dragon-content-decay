@@ -4,7 +4,7 @@ Tags: analytics, content, seo, ga4, traffic
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.0.18
+Stable tag: 1.0.19
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -46,39 +46,52 @@ to detect declining content. It is not usable without that connection, and you
 supply your own Google Cloud OAuth credentials - the plugin does not proxy
 anything through Dragon Core.
 
-Three kinds of request are made to Google:
+Every request goes to Google, at these addresses:
 
-* **Signing in.** When you connect your account, the plugin performs a standard
-  OAuth handshake with Google using your client ID and secret, and stores the
-  resulting access and refresh tokens in your own database. Tokens are refreshed
-  automatically when they expire, only when the connection is used (a sync or
-  an admin screen), never on visitor page loads. The plugin asks for read-only Analytics
-  access; read-only Search Console access is requested only if you turn the
-  Search Console option on.
-* **Reading analytics.** When you sync - once a day, or when you press Sync
-  now - the plugin calls the Google Analytics Data API for the property you
-  selected. Each request contains your GA4 property ID, a date range, and the
-  names of the metrics and dimensions being requested. Google returns the page
-  paths and traffic figures already recorded in your own Analytics property.
-* **Reading Search Console (optional).** Nothing is sent to Search Console
-  unless you enable the Search Console option in Settings. Once enabled, the
-  plugin calls the Google Search Console API (searchconsole.googleapis.com) in
-  two places: the Settings screen lists your verified Search Console properties
-  so you can pick one (a request carrying only your OAuth token), and each sync
-  queries search analytics for the property you chose. Each sync request
-  contains that property, a start and end date for the current and previous
-  comparison periods, the "page" dimension and a row limit, together with your
-  OAuth token. Google returns the per-page clicks, impressions and average
-  position already recorded in your own Search Console property.
+* **accounts.google.com** (Google's sign-in and consent screen). When you
+  click Connect, your browser is sent to
+  https://accounts.google.com/o/oauth2/v2/auth with your client ID, your
+  site's admin address as the return address, the access being asked for and a
+  one-time check value. The plugin asks for read-only Analytics access, plus
+  read-only Search Console access only if you turn the Search Console option
+  on. This happens only when you click Connect.
+* **oauth2.googleapis.com/token** (Google's token service). Right after you
+  approve access, the plugin sends the one-time code Google returned, with your
+  client ID and secret, and receives the access and refresh tokens, which are
+  stored encrypted in your own database. Later, your client ID, secret and
+  refresh token are sent here to get a fresh access token: when a sync runs and
+  when the connection is used on the plugin's own screens, never on visitor
+  page loads.
+* **oauth2.googleapis.com/revoke** (Google's token revocation). When you click
+  Disconnect and a connection is saved, the saved token is sent here so Google
+  withdraws the plugin's access. Nothing is sent when no connection is saved.
+* **analyticsdata.googleapis.com** (Google Analytics Data API). When a sync
+  runs (once a day, or when you press Sync now), the plugin requests a report
+  for the GA4 property you entered. Each request contains that property ID, a date
+  range, the page path dimension, the page views, sessions and average session
+  duration metrics, the sort order and paging, together with your access token.
+  Google returns the page paths and traffic figures already recorded in your
+  own Analytics property.
+* **searchconsole.googleapis.com** (Google Search Console API, optional).
+  Nothing is sent here unless you turn the Search Console option on in
+  Settings. Once it is on, the Settings screen lists your verified Search
+  Console properties so you can pick one (a request carrying only your access
+  token), and each sync queries search analytics for the property you chose.
+  Each sync request contains that property, a start and end date for the
+  current and previous comparison periods, the "page" dimension, a row limit
+  and an offset, together with your access token. Google returns the per-page
+  clicks, impressions and average position already recorded in your own Search
+  Console property.
 
 Beyond the credentials themselves - your client ID and secret, the resulting
-tokens, and your site's admin URL as the OAuth redirect address - no post
+tokens, and your site's admin URL as the OAuth return address - no post
 content, site content or WordPress user data is sent to Google by this plugin,
 and nothing is sent to Dragon Core.
 
 Google terms of service: https://policies.google.com/terms
 Google privacy policy: https://policies.google.com/privacy
-Google APIs user data policy: https://developers.google.com/terms/api-services-user-data-policy
+Google APIs terms of service: https://developers.google.com/terms
+Google API Services user data policy: https://developers.google.com/terms/api-services-user-data-policy
 
 = Bundled libraries =
 
@@ -135,6 +148,13 @@ Data syncs automatically once a day. You can also press Sync now on the dashboar
 The sync stops without changing any scores, and the dashboard says why (for example, the connection was revoked or the request failed). If Google no longer accepts the saved sign-in, the Settings tab asks you to connect again.
 
 == Changelog ==
+
+= 1.0.19 =
+* Fixed: Disconnect no longer sends a request to Google when no connection is saved. With a connection saved, it still asks Google to withdraw the plugin's access.
+* Changed: a focused field is outlined in your admin colour scheme instead of red, which looked like an error.
+* Changed: translations are loaded by WordPress itself; the plugin no longer loads its languages folder separately.
+* Changed: activating or deactivating the plugin no longer resets the site's permalink rules, which the plugin never changed.
+* Readme: the External services section now lists every Google address the plugin contacts, including the token revocation on Disconnect, with what is sent and when.
 
 = 1.0.18 =
 * Changed: sync errors, and the message shown when a sync is still matching pages, now appear as a notice at the top of the screen (announced to screen readers) instead of a browser pop-up.
@@ -249,6 +269,9 @@ This plugin uses the [Google Analytics Data API](https://developers.google.com/a
 For more information, visit [Dragon Core](https://dragoncore.ltd/).
 
 == Upgrade Notice ==
+
+= 1.0.19 =
+Disconnect no longer contacts Google when nothing is connected, and the readme lists every Google address the plugin uses.
 
 = 1.0.17 =
 Requires PHP 8.2. Stale scores of posts that stopped getting views are cleared, and views are matched to posts more precisely.

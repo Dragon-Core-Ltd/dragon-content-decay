@@ -187,9 +187,6 @@ class Plugin {
 		if ( ! wp_next_scheduled( 'dragoncontentdecay_daily_sync' ) ) {
 			wp_schedule_event( time(), 'daily', 'dragoncontentdecay_daily_sync' );
 		}
-
-		// Flush rewrite rules
-		flush_rewrite_rules();
 	}
 
 	/**
@@ -201,9 +198,6 @@ class Plugin {
 		wp_clear_scheduled_hook( 'dragoncontentdecay_daily_sync' );
 		wp_clear_scheduled_hook( Notifications::WEEKLY_HOOK );
 		wp_clear_scheduled_hook( Notifications::MONTHLY_HOOK );
-
-		// Flush rewrite rules
-		flush_rewrite_rules();
 	}
 
 	/**

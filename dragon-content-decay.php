@@ -3,7 +3,7 @@
  * Plugin Name: Dragon Content Decay
  * Plugin URI: https://dragoncore.ltd/plugins/dragon-content-decay
  * Description: Identify content losing traffic over time by connecting to Google Analytics 4. Helps prioritize which posts to refresh.
- * Version: 1.0.18
+ * Version: 1.0.19
  * Author: Dragon Core
  * Author URI: https://dragoncore.ltd
  * License: GPL v2 or later
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Plugin constants
-define( 'DRAGONCONTENTDECAY_VERSION', '1.0.18' );
+define( 'DRAGONCONTENTDECAY_VERSION', '1.0.19' );
 define( 'DRAGONCONTENTDECAY_PLUGIN_FILE', __FILE__ );
 define( 'DRAGONCONTENTDECAY_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'DRAGONCONTENTDECAY_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -60,14 +60,6 @@ function dragoncontentdecay_deactivate() {
 	Plugin::deactivate();
 }
 register_deactivation_hook( __FILE__, __NAMESPACE__ . '\dragoncontentdecay_deactivate' );
-
-/**
- * Load bundled translations.
- */
-function dragoncontentdecay_load_textdomain() {
-	load_plugin_textdomain( 'dragon-content-decay', false, dirname( DRAGONCONTENTDECAY_PLUGIN_BASENAME ) . '/languages' );
-}
-add_action( 'init', __NAMESPACE__ . '\dragoncontentdecay_load_textdomain', 0 );
 
 /**
  * Initialize the plugin
