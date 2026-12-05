@@ -55,6 +55,10 @@ final class OAuthRefreshTest extends TestCase {
 				}
 				return $next;
 			}
+
+			protected function request_token_revoke( array $tokens ): void {
+				unset( $tokens ); // Never calls Google from a unit test.
+			}
 		};
 	}
 

@@ -114,6 +114,10 @@ final class LifecycleTest extends TestCase {
 				unset( $code );
 				return $this->response;
 			}
+
+			protected function request_token_revoke( array $tokens ): void {
+				unset( $tokens ); // Never calls Google from a unit test.
+			}
 		};
 	}
 

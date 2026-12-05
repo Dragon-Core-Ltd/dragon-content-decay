@@ -333,6 +333,17 @@ class OAuth {
 	}
 
 	/**
+	 * Ask Google to revoke the saved grant at its revocation endpoint (a
+	 * blocking HTTP request). Google's client revokes the refresh token when
+	 * the set has one, otherwise the access token.
+	 *
+	 * @param array $tokens Saved token set.
+	 */
+	protected function request_token_revoke( array $tokens ): void {
+		$this->client->revokeToken( $tokens );
+	}
+
+	/**
 	 * Whether Google has rejected the saved refresh token, so the site must be
 	 * reconnected.
 	 *
@@ -487,9 +498,12 @@ class OAuth {
 	 * Disconnect from Google
 	 */
 	public function disconnect(): void {
-		if ( $this->client ) {
+		// Ask Google to revoke the grant only when one is saved; without
+		// tokens there is nothing to revoke and no request is made.
+		$tokens = $this->get_stored_tokens();
+		if ( $this->client && $tokens ) {
 			try {
-				$this->client->revokeToken();
+				$this->request_token_revoke( $tokens );
 			} catch ( \Exception $e ) {
 				unset( $e ); // Token may already be revoked.
 			}
