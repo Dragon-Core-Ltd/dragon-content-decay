@@ -29,7 +29,7 @@ The plugin fires no actions today, so add the value hook in the same release: `d
 
 ## 2. Translations
 
-Plugin Check warns on `load_plugin_textdomain()` for WordPress.org-hosted plugins, but `tools/i18n-check.sh` (part of the gate) requires the call from every slug missing from its `WPORG=` list. So: remove `dragoncontentdecay_load_textdomain()` and its `init` hook from the main file only if `tools/i18n-check.sh` already lists `dragon-content-decay` in `WPORG=`. Otherwise keep the call in this release and leave it as a follow-up for Rich on the MacBook, where `tools/` lives (it is not in this repo): add `dragon-content-decay` to `WPORG=` in `tools/i18n-check.sh` and to `WPORG_STRICT` in `tools/fleet-check.sh`, then remove the call in the next release. The plugin ships only a `.pot` in `languages/`, so no bundled translation is lost.
+Done in 1.0.19 (2026-12-05): `load_plugin_textdomain()` and its `init` hook are gone and `tools/i18n-check.sh` lists the slug in `WPORG=`. Nothing left for this release.
 
 ## 3. Credits
 
@@ -43,6 +43,6 @@ No `== Credits ==` section is needed today: neither the UI nor the current listi
 
 Set `wporg_slug` = `dragon-content-decay` on the store's product row so `dragoncore release` chains to SVN (the approval finisher sets it and checks it). Releases after that go through `dragoncore release` from the workspace root. The ZIP keeps shipping `vendor/` (production install from `composer.lock`) and `composer.json`; `tools/build-zip.sh` already does both.
 
-## 6. Readme fix for the same release
+## 6. Readme fix
 
-The External services section lists three kinds of request but not the fourth: Disconnect asks Google to revoke the tokens (POST https://oauth2.googleapis.com/revoke, sending the token). Add it, and name the token host (oauth2.googleapis.com) under "Signing in".
+Done in 1.0.19 (2026-12-05): the External services section lists every Google host the plugin contacts, including the revocation request on Disconnect.
